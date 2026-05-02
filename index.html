@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbion — Coming Soon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:  #0a0a0a;
+      --border: #1e1e1e;
+      --b2:     #2a2a2a;
+      --white:  #f5f5f5;
+      --muted:  #555;
+      --mid:    #888;
+      --accent: #e8e8e8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem 8rem;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ── */
+    #cursor {
+      position: fixed;
+      width: 6px; height: 6px;
+      background: var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, opacity 0.2s;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 28px; height: 28px;
+      border: 1px solid rgba(245,245,245,0.35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease, width 0.25s, height 0.25s, border-color 0.25s;
+    }
+    body:hover #cursor { opacity: 1; }
+
+    /* ── Structural grid lines ── */
+    .h-line {
+      position: fixed; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, #1e1e1e 20%, #2a2a2a 50%, #1e1e1e 80%, transparent);
+      z-index: 0; pointer-events: none;
+    }
+    .h-line.top    { top: 72px; }
+    .h-line.bottom { bottom: 60px; }
+
+    .v-line {
+      position: fixed; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(180deg, transparent, #1a1a1a 20%, #242424 50%, #1a1a1a 80%, transparent);
+      z-index: 0; pointer-events: none;
+    }
+    .v-line.left  { left: 72px; }
+    .v-line.right { right: 72px; }
+
+    /* Animated scan line that moves across the screen */
+    .scan-line {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.06) 60%, transparent 100%);
+      z-index: 1;
+      pointer-events: none;
+      animation: scanDown 8s linear infinite;
+    }
+    @keyframes scanDown {
+      0%   { top: 0%;   opacity: 0; }
+      5%   { opacity: 1; }
+      95%  { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    /* ── Main wrapper ── */
+    .wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    /* ── Eyebrow ── */
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.2s ease forwards;
+    }
+
+    /* ── Brand name ── */
+    .brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(6rem, 22vw, 12rem);
+      font-weight: 400;
+      line-height: 0.9;
+      letter-spacing: 0.1em;
+      color: var(--white);
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s cubic-bezier(0.16,1,0.3,1) forwards, brandFloat 6s 1.5s ease-in-out infinite;
+      display: inline-block;
+      will-change: transform;
+    }
+    @keyframes brandFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    /* ── Vertical connector ── */
+    .brand-rule {
+      width: 1px;
+      height: 44px;
+      background: linear-gradient(to bottom, #333, transparent);
+      margin: 0 auto 1.8rem;
+      opacity: 0;
+      animation: fadeIn 0.6s 0.9s ease forwards;
+    }
+
+    /* ── Service text ── */
+    .service {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 3.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 1s ease forwards;
+    }
+
+    /* ── Coming Soon card ── */
+    .cs-block {
+      border: 1px solid var(--b2);
+      padding: 2rem 2.5rem;
+      margin-bottom: 3.5rem;
+      max-width: 460px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeUp 0.8s 1.2s ease forwards, boxFloat 7s 2.2s ease-in-out infinite;
+      will-change: transform;
+      transition: border-color 0.3s ease;
+    }
+    .cs-block:hover { border-color: #3a3a3a; }
+
+    @keyframes boxFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      30%       { transform: translateY(-6px) rotate(0.15deg); }
+      70%       { transform: translateY(4px) rotate(-0.1deg); }
+    }
+
+    /* Sheen sweep on the card */
+    .cs-block::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(105deg, transparent, rgba(255,255,255,0.03) 50%, transparent);
+      animation: sheen 5s 2.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sheen {
+      0%        { left: -100%; }
+      40%, 100% { left: 160%;  }
+    }
+
+    /* Animated corner brackets */
+    .cs-block::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid transparent;
+      pointer-events: none;
+    }
+
+    .corner {
+      position: absolute;
+      width: 10px; height: 10px;
+      pointer-events: none;
+    }
+    .corner.tl { top: -1px; left: -1px;
+      border-top: 2px solid var(--white); border-left: 2px solid var(--white);
+      animation: cornerPulse 3s 2s ease-in-out infinite; }
+    .corner.tr { top: -1px; right: -1px;
+      border-top: 2px solid var(--white); border-right: 2px solid var(--white);
+      animation: cornerPulse 3s 2.4s ease-in-out infinite; }
+    .corner.bl { bottom: -1px; left: -1px;
+      border-bottom: 2px solid var(--white); border-left: 2px solid var(--white);
+      animation: cornerPulse 3s 2.8s ease-in-out infinite; }
+    .corner.br { bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--white); border-right: 2px solid var(--white);
+      animation: cornerPulse 3s 3.2s ease-in-out infinite; }
+
+    @keyframes cornerPulse {
+      0%, 100% { opacity: 1;   width: 10px;  height: 10px; }
+      50%       { opacity: 0.3; width: 14px;  height: 14px; }
+    }
+
+    /* Internal scan line inside the card */
+    .card-scan {
+      position: absolute;
+      left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+      pointer-events: none;
+      animation: cardScan 4s 2s linear infinite;
+    }
+    @keyframes cardScan {
+      0%   { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    .cs-label {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    /* Blinking status dot */
+    .cs-label::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      display: inline-block;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.15; }
+    }
+
+    .cs-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 0.14em;
+      color: var(--white);
+      margin-bottom: 0.85rem;
+      position: relative;
+    }
+
+    .cs-body {
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--mid);
+      position: relative;
+    }
+
+
+
+    /* ── Tagline ── */
+    .tagline {
+      font-size: clamp(13px, 2vw, 15px);
+      line-height: 2;
+      color: var(--mid);
+      max-width: 400px;
+      margin-bottom: 3.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 1.4s ease forwards;
+    }
+    .tagline strong {
+      color: var(--accent);
+      font-weight: 400;
+      position: relative;
+    }
+    /* Underline sweep on strong words */
+    .tagline strong::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .tagline:hover strong::after { transform: scaleX(1); }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.7s 1.6s ease forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0.72rem 1.55rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    /* Liquid fill on hover */
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .btn:hover::before { transform: scaleX(1); }
+
+    .btn svg {
+      width: 13px; height: 13px; flex-shrink: 0;
+      transition: transform 0.25s ease;
+      position: relative; z-index: 1;
+    }
+    .btn span { position: relative; z-index: 1; }
+    .btn:hover svg { transform: translateX(3px); }
+
+    .btn-fill {
+      background: var(--white);
+      color: #0a0a0a;
+      border: 1px solid var(--white);
+    }
+    .btn-fill::before { background: #0a0a0a; }
+    .btn-fill:hover { color: var(--white); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--mid);
+      border: 1px solid var(--b2);
+    }
+    .btn-ghost::before { background: rgba(255,255,255,0.04); }
+    .btn-ghost:hover { border-color: #444; color: var(--white); }
+
+    button.btn {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: #0a0a0a;
+      border: 1px solid var(--white);
+      outline: none;
+      transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      padding: 1.2rem 2.5rem;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeIn 0.7s 2.2s ease forwards;
+    }
+
+    /* Animated line in footer */
+    .footer-line {
+      position: absolute;
+      top: -1px; left: 0;
+      height: 1px;
+      background: var(--white);
+      width: 0;
+      animation: footerExpand 1.2s 2.4s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    @keyframes footerExpand {
+      to { width: 100%; }
+    }
+
+    /* ── Shared keyframes ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .h-line, .v-line, .scan-line { display: none; }
+      .cs-block { padding: 1.5rem 1.25rem; }
+      .footer { padding: 1rem 1.5rem; }
+      body { cursor: auto; }
+      #cursor, #cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Structural lines -->
+  <div class="h-line top"></div>
+  <div class="h-line bottom"></div>
+  <div class="v-line left"></div>
+  <div class="v-line right"></div>
+
+  <!-- Global scan line -->
+  <div class="scan-line"></div>
+
+  <!-- ── Main ── -->
+  <main class="wrap">
+
+    <p class="eyebrow">Web Management Studio</p>
+
+    <h1 class="brand" id="brand">Orbion</h1>
+
+    <div class="brand-rule"></div>
+
+    <p class="service">Website Management Service Provider</p>
+
+    <!-- Coming Soon card -->
+    <div class="cs-block" id="cs-block">
+      <div class="card-scan"></div>
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <p class="cs-label">Status</p>
+      <p class="cs-heading">Coming Soon</p>
+      <p class="cs-body">
+        We're crafting something purposeful and precise.
+        A full-service experience for your online presence — arriving shortly.
+      </p>
+    </div>
+
+
+    <p class="tagline">
+      We <strong>build</strong>, <strong>manage</strong>, and <strong>scale</strong><br />
+      your online presence.
+    </p>
+
+    <div class="btn-row">
+      <button class="btn btn-fill" id="gmail-btn" onclick="copyGmail()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="M2 7l10 7 10-7"/>
+        </svg>
+        <span id="gmail-label">Contact via Gmail</span>
+      </button>
+      <a class="btn btn-ghost" href="https://orbion.team" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Instagram</span>
+      </a>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-line"></div>
+    <span>© 2025 Orbion</span>
+    <span>orbion.team</span>
+  </footer>
+
+  <script>
+    /* ── Custom cursor ── */
+    const cur  = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cur.style.left = mx + 'px';
+      cur.style.top  = my + 'px';
+    });
+
+    // Ring follows with slight lag
+    (function animRing() {
+      rx += (mx - rx) * 0.15;
+      ry += (my - ry) * 0.15;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animRing);
+    })();
+
+    // Expand ring on clickable elements
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.width  = '50px';
+        ring.style.height = '50px';
+        ring.style.borderColor = 'rgba(245,245,245,0.6)';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width  = '28px';
+        ring.style.height = '28px';
+        ring.style.borderColor = 'rgba(245,245,245,0.35)';
+      });
+    });
+
+    /* ── CS block: cursor-tracking tilt ── */
+    const box = document.getElementById('cs-block');
+    box.addEventListener('mousemove', e => {
+      const r   = box.getBoundingClientRect();
+      const cx  = (e.clientX - r.left) / r.width  - 0.5;
+      const cy  = (e.clientY - r.top)  / r.height - 0.5;
+      const rx2 = cy * 8;   // tilt up/down
+      const ry2 = cx * -10; // tilt left/right
+      box.style.transform = `perspective(800px) rotateX(${rx2}deg) rotateY(${ry2}deg) translateY(0px)`;
+      box.style.transition = 'transform 0.1s ease';
+      box.style.animationPlayState = 'paused';
+    });
+    box.addEventListener('mouseleave', () => {
+      box.style.transform = '';
+      box.style.transition = 'transform 0.6s ease, border-color 0.3s ease';
+      // Resume float after a tick
+      setTimeout(() => {
+        box.style.animationPlayState = 'running';
+        box.style.transition = 'border-color 0.3s ease';
+      }, 620);
+    });
+
+
+
+    /* ── Gmail copy ── */
+    function copyGmail() {
+      navigator.clipboard.writeText('diwanshsp@gmail.com').then(() => {
+        const label = document.getElementById('gmail-label');
+        const btn   = document.getElementById('gmail-btn');
+        label.textContent = '✓ Gmail Copied!';
+        btn.style.background = '#1a1a1a';
+        btn.style.color = '#f5f5f5';
+        btn.style.borderColor = '#3a3a3a';
+        setTimeout(() => {
+          label.textContent = 'Contact via Gmail';
+          btn.style.background = '';
+          btn.style.color = '';
+          btn.style.borderColor = '';
+        }, 2200);
+      });
+    }
+
+    /* ── Brand: subtle letter hover distort ── */
+    const brand = document.getElementById('brand');
+    brand.addEventListener('mouseenter', () => {
+      brand.style.letterSpacing = '0.18em';
+      brand.style.transition = 'letter-spacing 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+    });
+    brand.addEventListener('mouseleave', () => {
+      brand.style.letterSpacing = '0.1em';
+    });
+  </script>
+
+</body>
+</html>
